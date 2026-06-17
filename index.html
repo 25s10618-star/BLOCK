@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>똥 피하기 게임 (HTML5)</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            background-color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 2px solid #333;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="gameCanvas" width="400" height="500"></canvas>
+
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // 게임 변수 설정
+    let score = 0;
+    let isGameOver = false;
+
+    // 플레이어 설정
+    const player = {
+        x: 185,
+        y: 440,
+        width: 30,
+        height: 30,
+        speed: 8
+    };
+
+    // 떨어지는 장애물 설정
+    const obstacle = {
+        x: 0,
+        y: 0,
+        size: 20,
+        speed: 5
+    };
+
+    // 키보드 입력 상태 저장
+    const keys = {
+        ArrowLeft: false,
+        ArrowRight: false
+    };
+
+    // 장애물 위치 초기화 함수
+    function resetObstacle() {
+        obstacle.x = Math.floor(Math.random() * (canvas.width - obstacle.size));
+        obstacle.y = -obstacle.size;
+    }
+
+    // 게임 초기화 함수
+    function initGame() {
+        score = 0;
+        obstacle.speed = 5;
+        player.x = (canvas.width - player.width) / 2;
+        isGameOver = false;
+        resetObstacle();
+        gameLoop(); // 게임 루프 시작
+    }
+
+    // 키보드 이벤트 리스너
+    window.addEventListener("keydown", (e) => {
+        if (e.key in keys) keys[e.key] = true;
+    });
+
+    window.addEventListener("keyup", (e) => {
+        if (e.key in keys) keys[e.key] = false;
+    });
+
+    // 충돌 감지 함수 (사각형과 사각형의 충돌)
+    function checkCollision(rect1, rect2) {
+        return rect1.x < rect2.x + rect2.size &&
+               rect1.x + rect1.width > rect2.x &&
+               rect1.y < rect2.y + rect2.size &&
+               rect1.y + rect1.height > rect2.y;
+    }
+
+    // 메인 게임 루프
+    function gameLoop() {
+        if (isGameOver) return;
+
+        // 1. 화면 비우기
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 2. 플레이어 이동
+        if (keys.ArrowLeft && player.x > 0) {
+            player.x -= player.speed;
+        }
+        if (keys.ArrowRight && player.x < canvas.width - player.width) {
+            player.x += player.speed;
+        }
+
+        // 3. 장애물 하강
+        obstacle.y += obstacle.speed;
+
+        // 4. 장애물이 바닥에 닿았을 때 (점수 획득)
+        if (obstacle.y > canvas.height) {
+            score++;
+            if (score % 5 === 0) obstacle.speed += 1
